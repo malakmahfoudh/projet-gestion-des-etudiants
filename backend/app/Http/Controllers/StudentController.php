@@ -31,21 +31,27 @@ class StudentController extends Controller
         return Student::create($request->all());
     }
 
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
     {
-        //
+        $student = Student::find($id);
+        if (!$student) {
+            return response()->json(['message' => 'Étudiant non trouvé'], 404);
+        }
+
+        $request->validate([
+            'nom' => 'required',
+            'prenom' => 'required',
+            'email' => 'required|email',
+            'filiere' => 'required',
+            'niveau' => 'required'
+        ]);
+
+        $student->update($request->all());
+
+        return response()->json($student);
     }
 
     /**
@@ -53,6 +59,13 @@ class StudentController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $student = Student::find($id);
+        if (!$student) {
+            return response()->json(['message' => 'Étudiant non trouvé'], 404);
+        }
+
+        $student->delete();
+
+        return response()->json(['message' => 'Étudiant supprimé avec succès']);
     }
 }
